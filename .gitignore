@@ -1,0 +1,22 @@
+# Data kerja, keluaran analisis, dan dokumen privat
+/Data/
+/Analisis_Segmentasi_Pelanggan_Code/
+/Dashboard_Streamlit/docs/
+/zahir_one_segmentasi_pelanggan_surabaya.html
+/README.md
+*.csv
+*.sqlite*
+*.db
+*.zip
+*.docx
+*.pdf
+*.xlsx
+.env
+.env.*
+secrets.toml
+*.pem
+*.key
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

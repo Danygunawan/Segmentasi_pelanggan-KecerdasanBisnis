@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zahir ONE — Segmentasi Pelanggan Surabaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Filter SVG non-destruktif agar huruf abu gelap "NE" pada PNG logo resmi tetap terbaca jelas di sidebar gelap tanpa kotak putih -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="zahir-logo-darkbg" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          0 0 0 0 0.95
+          0 0 0 0 0.96
+          0 0 0 0 0.97
+         -1.8 0.9 0.9 1 0" result="neutralLight" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="neutralLight" />
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Backdrop Mobile Sidebar (<900px) -->
+  <div id="mobile-backdrop" class="hidden" onclick="closeMobileSidebar()"></div>
+
+  <!-- ========================================================= -->
+  <!-- SIDEBAR KIRI (240px, GELAP ZAHIR)                         -->
+  <!-- ========================================================= -->
+  <aside id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-brand">
+      <button type="button" class="brand-btn" onclick="switchView('ringkasan')" aria-label="Beranda Zahir ONE">
+        <img
+          src="/assets/zahir_one_logo.png"
+          alt="Logo Zahir ONE"
+          width="150"
+          height="50"
+          class="brand-logo-img"
+        />
+      </button>
+
+      <button type="button" class="mobile-close-btn" onclick="closeMobileSidebar()" aria-label="Tutup menu">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav thin-scroll" aria-label="Menu analitik">
+      <div class="nav-section-label">Analisis Segmentasi Pelanggan</div>
+
+      <button type="button" id="nav-ringkasan" class="side-link active" onclick="switchView('ringkasan')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Ringkasan Segmentasi</span>
+      </button>
+
+      <button type="button" id="nav-peringkat" class="side-link" onclick="switchView('peringkat')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        <span>Peringkat Pelanggan</span>
+      </button>
+
+      <button type="button" id="nav-segmentasi" class="side-link" onclick="switchView('segmentasi')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Segmentasi Pelanggan</span>
+      </button>
+
+      <div class="nav-section-label spaced">Kecerdasan Bisnis</div>
+
+      <button type="button" id="nav-bi-ringkasan" class="side-link" onclick="switchView('bi-ringkasan')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Ringkasan BI</span>
+      </button>
+
+      <button type="button" id="nav-produk" class="side-link" onclick="switchView('produk')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span>Pola Pembelian dan Produk</span>
+      </button>
+
+      <button type="button" id="nav-penawaran" class="side-link" onclick="switchView('penawaran')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+        </svg>
+        <span>Prioritas Tindak Lanjut</span>
+      </button>
+
+      <div class="nav-section-label spaced">Referensi</div>
+
+      <button type="button" id="nav-tentang" class="side-link" onclick="switchView('tentang')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Tentang Analisis</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer tabular-nums">
+      <div class="sidebar-footer-row">
+        <span>Arsip</span>
+        <strong>2006–2026</strong>
+      </div>
+      <div class="sidebar-footer-row">
+        <span>Acuan R</span>
+        <strong>11 Sep 2026</strong>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- WRAPPER UTAMA                                             -->
+  <!-- ========================================================= -->
+  <div id="main-wrapper">
+
+    <!-- TOP NAVBAR (60px) -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button type="button" id="burger-btn" class="nav-icon-btn" onclick="toggleSidebar()" aria-label="Buka atau tutup sidebar" title="Tampilkan / Sembunyikan Sidebar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <div class="search-wrap" id="top-search-wrapper">
+          <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
+          <input
+            id="top-search-input"
+            type="text"
+            class="surface-input"
+            autocomplete="off"
+            placeholder="Cari nama atau kode pelanggan..."
+            aria-label="Cari pelanggan"
+          />
+          <div id="top-search-dropdown" class="search-dropdown hidden">
+            <div id="top-search-results" class="search-results thin-scroll"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-btn"
+          onclick="toggleTheme()"
+          title="Ganti Mode Terang / Gelap"
+          aria-label="Ganti tema tampilan"
+        >
+          <svg id="icon-moon" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+          </svg>
+          <svg id="icon-sun" class="hidden" fill="none" stroke="#FBBF24" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <span id="theme-toggle-label">Gelap</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ======================================================= -->
+      <!-- 1. RINGKASAN SEGMENTASI                                 -->
+      <!-- ======================================================= -->
+      <section id="view-ringkasan" class="view-section">
+        <div class="hero-strip">
+          <div class="hero-inner">
+            <h1 class="hero-title">Ringkasan Segmentasi</h1>
+            <button type="button" class="hero-cta" onclick="switchView('peringkat')">
+              Peringkat Pelanggan &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div class="page-container overlap-top">
+          <!-- 4 Kartu KPI Overlapping -->
+          <div class="kpi-grid-4 overlap">
+            <div class="surface-card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Pelanggan Tercatat</span>
+                <span class="kpi-icon" style="background:var(--zahir-c01-tint);color:var(--zahir-c01)">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="kpi-total" class="kpi-val tabular-nums">—</div>
+              <div id="kpi-total-sub" class="kpi-sub">Dalam arsip Surabaya yang dianalisis</div>
+            </div>
+
+            <div class="surface-card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Sudah Dikelompokkan</span>
+                <span class="kpi-icon" style="background:var(--zahir-blue-tint);color:var(--zahir-blue)">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="kpi-model" class="kpi-val tabular-nums">—</div>
+              <div id="kpi-model-sub" class="kpi-sub tabular-nums">Model 3 kelompok</div>
+            </div>
+
+            <div class="surface-card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Belum Dikelompokkan</span>
+                <span class="kpi-icon" style="background:var(--badge-soft-bg);color:var(--text-muted)">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="kpi-nonmodel" class="kpi-val tabular-nums">—</div>
+              <div id="kpi-nonmodel-sub" class="kpi-sub tabular-nums">Parsial &amp; tertunda</div>
+            </div>
+
+            <div class="surface-card kpi-card" id="kpi-m-card" title="Nominal tercetak pada faktur induk; bukan laba bersih atau kas diterima.">
+              <div class="kpi-top">
+                <span class="kpi-label tip-trigger" title="Nominal akhir tercetak pada faktur induk; bukan laba bersih, bukan kas diterima, dan bukan bukti lunas.">
+                  Total Nilai Pembelian <i class="tip-icon">i</i>
+                </span>
+                <span class="kpi-icon" style="background:var(--zahir-red-tint);color:var(--zahir-red-text)">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="kpi-m-short" class="kpi-val tabular-nums">—</div>
+              <div id="kpi-m-exact" class="kpi-sub">Dari 2.112 pelanggan yang dikelompokkan</div>
+            </div>
+          </div>
+
+          <!-- Tabel Tiga Kelompok Pelanggan -->
+          <div class="surface-card">
+            <div class="card-head">
+              <h2 class="card-title">Tiga Kelompok Pelanggan</h2>
+              <span class="card-meta tabular-nums" id="ov-cluster-meta">n = 2.112 pelanggan · Arsip 2006–2026</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kelompok</th>
+                    <th>Anggota</th>
+                    <th>
+                      <span class="tip-trigger" title="Median adalah nilai tengah: separuh pelanggan berada di bawah dan separuh di atas angka ini.">
+                        Median Pembelian <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                    <th>
+                      <span class="tip-trigger" title="Median (nilai tengah) nominal tercetak faktur induk; bukan laba bersih atau kas diterima.">
+                        Median Nilai <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                    <th>
+                      <span class="tip-trigger" title="Median (nilai tengah) jumlah hari sejak pembelian terakhir terhadap acuan 11 Sep 2026.">
+                        Median Hari Sejak Pembelian Terakhir <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                    <th style="min-width:170px">Kontribusi Nilai</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ov-cluster-tbody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2 Grafik Berdampingan -->
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+                <div>
+                  <h2 class="card-title">Porsi Pelanggan vs Nilai Pembelian (%)</h2>
+                  <div class="card-meta tabular-nums" title="Nominal faktur tercetak; bukan laba bersih atau kas diterima.">n = 2.112 pelanggan · Arsip 2006–2026</div>
+                </div>
+                <div class="legend-inline">
+                  <span><i class="legend-dot" style="background:var(--zahir-c01)"></i>Pelanggan</span>
+                  <span><i class="legend-dot" style="background:#C8102E"></i>Nilai pembelian</span>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-ov-contrib"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <div style="margin-bottom:12px">
+                <h2 class="card-title">Cakupan Populasi (n=2.747)</h2>
+                <div class="card-meta tabular-nums" id="ov-pop-meta">Model 2.112 · Nonmodel 635 · Arsip 2006–2026</div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-ov-pop"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top 10 Pembeli Terbanyak -->
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">10 Pelanggan Pembelian Terbanyak</h2>
+                <div class="card-meta">Klik baris untuk membuka detail &amp; riwayat order</div>
+              </div>
+              <button type="button" class="btn-link" onclick="switchView('peringkat')">Lihat peringkat lengkap (2.153) &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Pelanggan</th>
+                    <th>Pembelian</th>
+                    <th>Terakhir Membeli</th>
+                    <th>Nilai Pembelian</th>
+                    <th>Paket yang Dibeli</th>
+                    <th>Kelompok</th>
+                  </tr>
+                </thead>
+                <tbody id="ov-top10-tbody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 2. PERINGKAT PELANGGAN                                  -->
+      <!-- ======================================================= -->
+      <section id="view-peringkat" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Peringkat Pelanggan</h1>
+              <p class="page-subtitle tabular-nums" id="rk-subtitle">2.153 pelanggan dengan jumlah pembelian lengkap (termasuk 41 K2 nonmodel; nilai seri berperingkat sama)</p>
+            </div>
+          </div>
+
+          <!-- Filter & Grafik Sebaran Ringkas -->
+          <div class="surface-card card-pad">
+            <div class="filter-bar" style="margin-bottom:14px">
+              <select id="rk-scope" class="surface-input" aria-label="Cakupan pelanggan">
+                <option value="Peringkat_F_Lengkap">Peringkat F Lengkap (2.153)</option>
+                <option value="ALL">Semua Pelanggan (2.747)</option>
+                <option value="C03">C03 — Berulang (373)</option>
+                <option value="C02">C02 — Nominal Tinggi (805)</option>
+                <option value="C01">C01 — Nominal Rendah (934)</option>
+                <option value="Tanpa cluster">Belum Dikelompokkan (635)</option>
+                <option value="K2_F_Lengkap_Tanpa_Cluster">K2 F Lengkap Nonmodel (41)</option>
+              </select>
+
+              <select id="rk-priority" class="surface-input" aria-label="Filter prioritas">
+                <option value="ALL">Semua Prioritas</option>
+                <option value="P1">P1 — Utama (F≥3, ≤730 hari)</option>
+                <option value="P2">P2 — Tinggi (F≥3, &gt;730 hari)</option>
+                <option value="P3">P3 — Menengah</option>
+                <option value="P4">P4 — Tinjauan Standar</option>
+                <option value="P5">P5 — Parsial Bernilai</option>
+                <option value="P6">P6 — Klarifikasi Dasar</option>
+              </select>
+
+              <select id="rk-sort" class="surface-input" aria-label="Urutkan berdasarkan">
+                <option value="f_desc">Urut: Pembelian Terbanyak</option>
+                <option value="m_desc">Urut: Nilai Pembelian Tertinggi</option>
+                <option value="r_asc">Urut: Pembelian Terbaru</option>
+                <option value="id_asc">Urut: Kode Pelanggan</option>
+              </select>
+
+              <input id="rk-query" type="text" class="surface-input" style="flex:1;min-width:190px" placeholder="Saring nama atau kode pelanggan..." aria-label="Saring daftar peringkat" />
+            </div>
+
+            <div class="chart-box-sm">
+              <canvas id="chart-rk-dist"></canvas>
+            </div>
+          </div>
+
+          <!-- Master-Detail Peringkat & Detail Pelanggan -->
+          <div class="grid-master-detail">
+            <div class="surface-card">
+              <div class="card-head">
+                <h2 class="card-title">Daftar Pelanggan</h2>
+                <span id="rk-count" class="card-meta tabular-nums">—</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Pelanggan</th>
+                      <th>Pembelian</th>
+                      <th>Nilai Pembelian</th>
+                      <th>Kelompok</th>
+                      <th>Prioritas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rk-tbody" class="tabular-nums"></tbody>
+                </table>
+              </div>
+              <div class="pager tabular-nums">
+                <span id="rk-page-info">Halaman 1</span>
+                <div class="pager-actions">
+                  <button type="button" id="rk-prev" class="btn-secondary">Sebelumnya</button>
+                  <button type="button" id="rk-next" class="btn-secondary">Berikutnya</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Detail Pelanggan Inline -->
+            <div class="surface-card detail-sticky" id="rk-detail-panel">
+              <div class="card-head">
+                <h2 class="card-title">Detail Pelanggan</h2>
+                <button type="button" id="rk-open-drawer-btn" class="btn-link hidden" onclick="openDrawerForSelectedRanking()">Buka penuh &rarr;</button>
+              </div>
+              <div id="rk-detail-body" class="card-pad">
+                <div class="text-muted">Pilih salah satu pelanggan di tabel untuk melihat profil, paket yang dibeli, dan riwayat order.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 3. SEGMENTASI PELANGGAN                                 -->
+      <!-- ======================================================= -->
+      <section id="view-segmentasi" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Segmentasi Pelanggan</h1>
+              <p id="seg-subtitle" class="page-subtitle">Perbandingan perilaku pembelian (Ward–Euclidean k=3)</p>
+            </div>
+            <div class="seg-group" id="seg-switcher" role="tablist" aria-label="Pilih kelompok">
+              <button type="button" class="seg-btn" data-cluster="C01" onclick="loadSegment('C01')">C01</button>
+              <button type="button" class="seg-btn" data-cluster="C02" onclick="loadSegment('C02')">C02</button>
+              <button type="button" class="seg-btn active" data-cluster="C03" onclick="loadSegment('C03')">C03</button>
+              <button type="button" class="seg-btn" data-cluster="Tanpa cluster" onclick="loadSegment('Tanpa cluster')">Belum Dikelompokkan</button>
+            </div>
+          </div>
+
+          <!-- Perbandingan Lintas Cluster -->
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <div style="margin-bottom:10px">
+                <h2 class="card-title">Proporsi Peserta Model (n=2.112)</h2>
+                <div class="card-meta">C01, C02, C03 bukan kategori produk dan bukan tingkat diskon</div>
+              </div>
+              <div class="chart-box-sm">
+                <canvas id="chart-seg-donut"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <div style="margin-bottom:10px">
+                <h2 class="card-title">Sebaran Jumlah Pembelian per Kelompok</h2>
+                <div class="card-meta">Bandingkan 1x, 2x, dan ≥3x antar-cluster</div>
+              </div>
+              <div class="chart-box-sm">
+                <canvas id="chart-seg-cross"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Kelompok Terpilih -->
+          <div class="kpi-grid-4">
+            <div class="surface-card kpi-card">
+              <div class="kpi-label">Anggota Kelompok</div>
+              <div id="seg-kpi-n" class="kpi-val tabular-nums">—</div>
+              <div id="seg-kpi-n-sub" class="kpi-sub tabular-nums">—</div>
+            </div>
+            <div class="surface-card kpi-card">
+              <div class="kpi-label tip-trigger" title="Median adalah nilai tengah: separuh pelanggan berada di bawah dan separuh di atas angka ini.">
+                Median Pembelian <i class="tip-icon">i</i>
+              </div>
+              <div id="seg-kpi-f" class="kpi-val tabular-nums">—</div>
+              <div id="seg-kpi-f-sub" class="kpi-sub tabular-nums">—</div>
+            </div>
+            <div class="surface-card kpi-card">
+              <div class="kpi-label tip-trigger" title="Median (nilai tengah) nominal tercetak faktur induk; bukan laba bersih atau kas diterima.">
+                Median Nilai Pembelian <i class="tip-icon">i</i>
+              </div>
+              <div id="seg-kpi-m" class="kpi-val tabular-nums">—</div>
+              <div id="seg-kpi-m-sub" class="kpi-sub tabular-nums">—</div>
+            </div>
+            <div class="surface-card kpi-card">
+              <div class="kpi-label tip-trigger" title="Median (nilai tengah) jumlah hari sejak pembelian terakhir terhadap acuan 11 Sep 2026.">
+                Median Hari Sejak Pembelian Terakhir <i class="tip-icon">i</i>
+              </div>
+              <div id="seg-kpi-r" class="kpi-val tabular-nums">—</div>
+              <div id="seg-kpi-r-sub" class="kpi-sub tabular-nums">—</div>
+            </div>
+          </div>
+
+          <!-- 2 Grafik Profil Kelompok Terpilih -->
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:10px">Distribusi Jumlah Pembelian</h2>
+              <div class="chart-box-sm">
+                <canvas id="chart-seg-freq"></canvas>
+              </div>
+            </div>
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:10px">Keterbaruan Pembelian Terakhir</h2>
+              <div class="chart-box-sm">
+                <canvas id="chart-seg-rec"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paket Dominan & Arah Tindak Lanjut -->
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px">
+                <h2 class="card-title">Paket yang Banyak Dibeli</h2>
+                <span id="seg-pkg-meta" class="card-meta tabular-nums">—</span>
+              </div>
+              <div id="seg-pkg-bars" style="display:flex;flex-direction:column;gap:10px"></div>
+              <div class="meta-caption">Satu pelanggan bisa membeli lebih dari satu paket.</div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:10px">Arah Tindak Lanjut Sales</h2>
+              <ul id="seg-actions" class="bullet-list"></ul>
+            </div>
+          </div>
+
+          <!-- Daftar Anggota Kelompok -->
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Daftar Anggota Kelompok</h2>
+                <div id="seg-members-meta" class="card-meta tabular-nums">Klik baris untuk membuka detail pelanggan</div>
+              </div>
+              <input id="seg-member-search" type="text" class="surface-input" style="width:240px;height:32px;font-size:12.5px" placeholder="Cari anggota..." aria-label="Cari anggota kelompok" />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pelanggan</th>
+                    <th>Pembelian</th>
+                    <th>Terakhir Membeli</th>
+                    <th>Nilai Pembelian</th>
+                    <th>Paket yang Dibeli</th>
+                    <th>Prioritas</th>
+                  </tr>
+                </thead>
+                <tbody id="seg-members-tbody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 4. RINGKASAN BI (KECERDASAN BISNIS)                     -->
+      <!-- ======================================================= -->
+      <section id="view-bi-ringkasan" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Ringkasan BI</h1>
+              <p class="page-subtitle">Lihat pola pembelian dan pelanggan yang perlu ditinjau sales.</p>
+            </div>
+            <button type="button" class="btn-primary" onclick="switchView('penawaran')">
+              Prioritas Tindak Lanjut &rarr;
+            </button>
+          </div>
+
+          <!-- 3 Angka Utama Ringkasan BI -->
+          <div class="scope-grid-3">
+            <div class="surface-card kpi-card">
+              <div class="kpi-label">Membeli Sekali</div>
+              <div id="bi-kpi-single" class="kpi-val tabular-nums">—</div>
+              <div id="bi-kpi-single-sub" class="kpi-sub tabular-nums">60,9% dari 2.153 pelanggan</div>
+            </div>
+            <div class="surface-card kpi-card">
+              <div class="kpi-label">Membeli Lebih dari Sekali</div>
+              <div id="bi-kpi-repeat" class="kpi-val tabular-nums" style="color:var(--zahir-blue)">—</div>
+              <div id="bi-kpi-repeat-sub" class="kpi-sub tabular-nums">39,1% dari 2.153 pelanggan</div>
+            </div>
+            <div class="surface-card kpi-card">
+              <div class="kpi-label">Masuk Prioritas Awal Tindak Lanjut</div>
+              <div id="bi-kpi-p1" class="kpi-val tabular-nums" style="color:var(--zahir-red-text)">—</div>
+              <div id="bi-kpi-p1-sub" class="kpi-sub tabular-nums">Pembelian ≥3 kali, terakhir ≤730 hari (P1)</div>
+            </div>
+          </div>
+
+          <div class="meta-caption" style="margin-top:-8px">
+            Angka pembelian berasal dari 2.153 pelanggan dengan jumlah pembelian yang dapat dihitung lengkap dalam arsip (2006–2026). Prioritas berasal dari aturan usulan analis.
+          </div>
+
+          <!-- Grafik Jumlah Pembelian Pelanggan & 3 Temuan Singkat -->
+          <div class="grid-3-2">
+            <div class="surface-card card-pad">
+              <div style="margin-bottom:10px">
+                <h2 class="card-title">Jumlah Pembelian Pelanggan</h2>
+                <div class="card-meta">n = 2.153 pelanggan dengan jumlah pembelian lengkap · Arsip 2006–2026</div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-bi-behavior"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <div style="margin-bottom:10px">
+                <h2 class="card-title">Temuan Utama untuk Sales</h2>
+                <div class="card-meta">Ringkasan dari hasil analisis aktual</div>
+              </div>
+              <div id="bi-short-findings" style="display:flex;flex-direction:column;gap:12px"></div>
+            </div>
+          </div>
+
+          <details class="clean-details" id="bi-report">
+            <summary>Susun laporan pelanggan</summary>
+            <div class="details-body">
+              <div class="filter-bar">
+                <label>Kelompokkan menurut
+                  <select id="bi-report-dimension" onchange="renderCustomerReport()">
+                    <option value="kode_prioritas">Prioritas tindak lanjut</option>
+                    <option value="kode_cluster">Cluster pelanggan</option>
+                  </select>
+                </label>
+                <label>Ukuran
+                  <select id="bi-report-metric" onchange="renderCustomerReport()">
+                    <option value="customers">Seluruh pelanggan</option>
+                    <option value="repeat">Pembeli berulang dengan frekuensi lengkap</option>
+                  </select>
+                </label>
+              </div>
+              <table class="data-table">
+                <thead><tr><th scope="col" id="bi-report-heading"></th><th scope="col" class="text-right">Jumlah pelanggan</th></tr></thead>
+                <tbody id="bi-report-rows"></tbody>
+                <tfoot><tr><th scope="row">Total</th><td class="text-right" id="bi-report-total" aria-live="polite"></td></tr></tfoot>
+              </table>
+            </div>
+          </details>
+
+          <!-- Bagian Buka/Tutup Kelengkapan Data (K1-K5B) -->
+          <details class="clean-details" id="bi-qual-details">
+            <summary>Kelengkapan Data (2.747 Pelanggan Tercatat)</summary>
+            <div class="details-body" style="display:flex;flex-direction:column;gap:16px">
+              <div class="grid-2">
+                <div>
+                  <div class="card-title" style="margin-bottom:4px">Sebaran Kelengkapan Data</div>
+                  <div class="card-meta" style="margin-bottom:10px">2.112 data lengkap (K1) · 538 data belum lengkap (K2–K4) · 75 dokumen tertunda (K5A) · 22 uji coba/gratis (K5B)</div>
+                  <div class="chart-box-sm">
+                    <canvas id="chart-bi-substatus"></canvas>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Status Data</th>
+                        <th class="text-right">Pelanggan</th>
+                        <th class="text-right">Porsi</th>
+                        <th>Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bi-substatus-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Kelompok Pembelian</th>
+                      <th class="text-right">Pelanggan</th>
+                      <th class="text-right">Porsi</th>
+                      <th class="text-right">Median Pembelian</th>
+                      <th class="text-right">Median Hari Terakhir</th>
+                      <th class="text-right">Median Nilai</th>
+                      <th>Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bi-behavior-tbody" class="tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 5. PRODUK YANG DIBELI (POLA PEMBELIAN DAN PRODUK)       -->
+      <!-- ======================================================= -->
+      <section id="view-produk" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Produk yang Dibeli</h1>
+              <p class="page-subtitle">Satu pelanggan bisa tercatat pada beberapa paket · Arsip 2006–2026</p>
+            </div>
+          </div>
+
+          <!-- Grafik Jumlah Pelanggan per Paket & Pembelian Berulang per Paket -->
+          <div class="grid-3-2">
+            <div class="surface-card card-pad">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div>
+                  <h2 class="card-title">Jumlah Pelanggan per Paket</h2>
+                  <div class="card-meta">Satu pelanggan bisa tercatat pada beberapa paket.</div>
+                </div>
+                <div class="legend-inline">
+                  <span><i class="legend-dot" style="background:var(--zahir-blue)"></i>Pembelian paket</span>
+                  <span class="tip-trigger" title="Nama paket disebut pada baris upgrade, tambah user, modul, atau layanan pendukung; bukan pembelian paket utama baru.">
+                    <i class="legend-dot" style="background:#C8102E"></i>Nama paket pada upgrade/layanan <i class="tip-icon">i</i>
+                  </span>
+                </div>
+              </div>
+              <div class="chart-box-tall">
+                <canvas id="chart-prod-pkg"></canvas>
+              </div>
+            </div>
+
+            <!-- Tabel Ringkas Layanan & Modul -->
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Modul, Layanan, dan Perangkat Pendukung</h2>
+                  <div class="card-meta">Kategori item yang dibeli pelanggan di luar paket utama</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Kategori</th>
+                      <th class="text-right">Jumlah Pelanggan</th>
+                      <th class="text-right">
+                        <span class="tip-trigger" title="Pelanggan yang memiliki ≥2 order berbayar pada kategori peran item yang sama dalam arsip.">
+                          Pelanggan Berulang <i class="tip-icon">i</i>
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="prod-role-short-tbody" class="tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Pembelian Berulang per Paket -->
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Pembelian Berulang menurut Paket</h2>
+                <div class="card-meta">Membedakan pelanggan berulang secara keseluruhan dari pelanggan dengan beberapa order terkait paket yang sama</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Paket</th>
+                    <th class="text-right">Jumlah Pelanggan</th>
+                    <th class="text-right">Pembelian Paket</th>
+                    <th class="text-right">
+                      <span class="tip-trigger" title="Pelanggan yang hanya menyebut nama paket ini pada transaksi upgrade, tambah user, modul, atau layanan.">
+                        Nama Paket pada Upgrade/Layanan <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                    <th class="text-right">
+                      <span class="tip-trigger" title="Pelanggan paket ini yang tercatat membeli ≥2 kali di seluruh arsip (termasuk membeli modul, layanan, atau paket lain pada order berikutnya).">
+                        Pelanggan Berulang Keseluruhan <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                    <th class="text-right">
+                      <span class="tip-trigger" title="Pelanggan yang memiliki ≥2 order valid terkait paket yang sama (mencakup pembelian paket maupun rujukan upgrade/layanan).">
+                        Beberapa Order Terkait Paket Sama <i class="tip-icon">i</i>
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="prod-pkg-tbody" class="tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel Rincian Penyebut, Tabel Teknis Lengkap, & Upgrade -->
+          <details class="clean-details" id="prod-tech-details">
+            <summary>Rincian Penyebut, Tabel Teknis Peran Item, &amp; Transaksi Upgrade</summary>
+            <div class="details-body" style="display:flex;flex-direction:column;gap:16px">
+              <div id="prod-denom-note" class="info-note">
+                <strong>Rincian Penyebut:</strong> Dari <strong>2.747</strong> pelanggan tercatat, <strong>2.324</strong> pelanggan memiliki nama paket spesifik (<strong>2.256</strong> pembelian paket + <strong>68</strong> nama paket pada upgrade/layanan), <strong>325</strong> pelanggan hanya tercatat pada modul/layanan/dongle tanpa nama paket spesifik, dan <strong>98</strong> pelanggan belum memiliki order berbayar valid. Karena satu pelanggan bisa tercatat pada beberapa paket, terdapat <strong>3.062 pasangan pelanggan–paket</strong> dari <strong>19.596 item rincian induk efektif</strong> (sedangkan <strong>13 item pendukung</strong> dari salinan faktur/termin tidak menambah hitungan).
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <h3 class="card-title" style="margin-bottom:8px">Status Ketersediaan Paket (n=2.747)</h3>
+                  <div class="chart-box-sm">
+                    <canvas id="chart-prod-avail"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <h3 class="card-title" style="margin-bottom:8px">Catatan Transaksi Uji Coba &amp; Upgrade</h3>
+                  <div id="prod-bonus-summary" class="info-note" style="margin-bottom:10px"></div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Status Pembacaan Upgrade</th>
+                          <th>Paket Asal</th>
+                          <th>Paket Tujuan</th>
+                          <th class="text-right">Baris</th>
+                          <th class="text-right">Pelanggan</th>
+                        </tr>
+                      </thead>
+                      <tbody id="prod-upg-tbody" class="tabular-nums"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="card-title" style="margin-bottom:8px">Tabel Lengkap 12 Peran Item (19.596 Item Efektif)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Kategori Peran</th>
+                        <th class="text-right">Baris Item Efektif</th>
+                        <th class="text-right">Order Berbayar</th>
+                        <th class="text-right">Pelanggan</th>
+                        <th class="text-right">Berulang Keseluruhan</th>
+                        <th class="text-right">Berulang Kategori Ini</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prod-role-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 6. PRIORITAS TINDAK LANJUT                              -->
+      <!-- ======================================================= -->
+      <section id="view-penawaran" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Prioritas Tindak Lanjut</h1>
+              <p class="page-subtitle">Daftar pelanggan yang perlu ditinjau sales beserta alasan, tindakan, dan simulasi penawaran · Arsip 2006–2026</p>
+            </div>
+          </div>
+
+          <!-- Baris Ringkasan Prioritas P1-P6 (Kompak, Tanpa Ruang Kosong Besar) -->
+          <div class="surface-card card-pad">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+              <div>
+                <h2 class="card-title">Kelompok Prioritas Tindak Lanjut (n=2.747)</h2>
+                <div class="card-meta">Klik salah satu prioritas untuk menyaring daftar pelanggan di bawah · Prioritas merupakan usulan analis</div>
+              </div>
+            </div>
+            <div id="off-tier-cards" class="prio-strip-grid tabular-nums"></div>
+          </div>
+
+          <!-- Master-Detail Daftar Pelanggan & Panel Detail + Simulasi Penawaran -->
+          <div class="grid-master-detail">
+            <!-- Daftar Pelanggan Prioritas -->
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="off-list-title">Daftar Pelanggan — P1</h2>
+                  <div class="card-meta" id="off-list-meta">Pilih pelanggan untuk melihat alasan prioritas, usulan tindakan, dan simulasi</div>
+                </div>
+                <div class="filter-bar">
+                  <select id="off-tier-select" class="surface-input" style="height:32px" aria-label="Pilih prioritas">
+                    <option value="P1">P1 — Tindak lanjut awal (48)</option>
+                    <option value="P2">P2 — Cek pemakaian aktif (383)</option>
+                    <option value="P3">P3 — Tinjau kebutuhan lanjutan (905)</option>
+                    <option value="P4">P4 — Tinjauan standar (793)</option>
+                    <option value="P5">P5 — Konfirmasi data transaksi (352)</option>
+                    <option value="P6">P6 — Verifikasi data dasar (266)</option>
+                    <option value="ALL">Semua Prioritas (2.747)</option>
+                  </select>
+                  <select id="off-cluster-select" class="surface-input" style="height:32px" aria-label="Filter kelompok">
+                    <option value="ALL">Semua Kelompok</option>
+                    <option value="C03">C03 — Berulang</option>
+                    <option value="C02">C02 — Nominal Tinggi</option>
+                    <option value="C01">C01 — Nominal Rendah</option>
+                    <option value="TANPA_CLUSTER">Belum Dikelompokkan</option>
+                  </select>
+                  <select id="off-quality-select" class="surface-input" style="height:32px" aria-label="Filter kelengkapan data">
+                    <option value="ALL">Semua Kelengkapan Data</option>
+                    <option value="K1">Data Lengkap (2.112 · K1)</option>
+                    <option value="K2_K4">Data Belum Lengkap (538 · K2–K4)</option>
+                    <option value="K2">Nilai Pembelian Belum Lengkap (41 · K2)</option>
+                    <option value="K3_K4">Riwayat Belum Lengkap (497 · K3–K4)</option>
+                    <option value="K5A">Dokumen Order Tertunda (75 · K5A)</option>
+                    <option value="K5B">Hanya Uji Coba / Gratis (22 · K5B)</option>
+                  </select>
+                  <input id="off-search" type="text" class="surface-input" style="width:165px;height:32px" placeholder="Cari nama/kode/produk..." aria-label="Cari pelanggan" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Pelanggan</th>
+                      <th>Pembelian</th>
+                      <th>Terakhir Membeli</th>
+                      <th>Produk</th>
+                      <th>Prioritas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="off-cand-tbody" class="tabular-nums"></tbody>
+                </table>
+              </div>
+              <div class="pager tabular-nums">
+                <span id="off-page-info">Halaman 1</span>
+                <div class="pager-actions">
+                  <button type="button" id="off-prev" class="btn-secondary">Sebelumnya</button>
+                  <button type="button" id="off-next" class="btn-secondary">Berikutnya</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Detail Tindak Lanjut & Simulasi Penawaran (Nama Pelanggan Hanya Sekali) -->
+            <div class="surface-card card-pad detail-sticky">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px">
+                <div>
+                  <h2 class="card-title" id="sim-cust-caption">Pilih Pelanggan</h2>
+                  <div id="sim-cust-submeta" class="card-meta tabular-nums">Klik salah satu baris pelanggan di tabel</div>
+                </div>
+                <button type="button" id="sim-open-detail-btn" class="btn-link hidden" onclick="openDrawerForSelectedOffer()">Riwayat Order &rarr;</button>
+              </div>
+
+              <div id="sim-cust-summary" class="info-note" style="margin-bottom:14px">
+                Pilih pelanggan di daftar sebelah kiri untuk melihat alasan prioritas, usulan tindakan sales, dan hal yang perlu dikonfirmasi.
+              </div>
+
+              <div style="border-top:1px solid var(--border-color);padding-top:12px">
+                <div class="card-title" style="font-size:13.5px;margin-bottom:10px">Simulasi Penawaran</div>
+
+                <!-- Switcher Lini Produk -->
+                <div class="seg-group" style="margin-bottom:12px">
+                  <button type="button" id="sim-tab-acc6" class="seg-btn active" onclick="switchSimLine('acc6')">Zahir Accounting 6</button>
+                  <button type="button" id="sim-tab-online" class="seg-btn" onclick="switchSimLine('online')">Zahir Online</button>
+                </div>
+
+                <!-- Form Accounting 6 -->
+                <div id="sim-form-acc6">
+                  <div class="sim-grid">
+                    <div>
+                      <label class="field-label" for="sim-acc6-product">Produk Pembelian Berikutnya</label>
+                      <select id="sim-acc6-product" class="surface-input" style="width:100%"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="sim-acc6-price">Harga Sebelum Diskon (Rp)</label>
+                      <input id="sim-acc6-price" type="number" min="0" step="50000" value="5000000" class="surface-input tabular-nums" style="width:100%" />
+                    </div>
+                  </div>
+                  <div style="margin-top:10px">
+                    <label class="field-label" for="sim-acc6-choice">Pilihan Diskon Cabang (Dipilih Sales)</label>
+                    <select id="sim-acc6-choice" class="surface-input" style="width:100%"></select>
+                  </div>
+                  <div class="sim-result-box tabular-nums" id="sim-acc6-result">
+                    <div>
+                      <div class="metric-mini-label">Harga Awal</div>
+                      <div id="sim-res-before" class="metric-mini-val">Rp5.000.000</div>
+                    </div>
+                    <div>
+                      <div class="metric-mini-label">Potongan</div>
+                      <div id="sim-res-disc" class="metric-mini-val">Belum dipilih</div>
+                    </div>
+                    <div>
+                      <div class="metric-mini-label">Harga Akhir</div>
+                      <div id="sim-res-after" class="metric-mini-val" style="color:var(--zahir-red-text)">Belum dipilih</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Form Zahir Online -->
+                <div id="sim-form-online" class="hidden">
+                  <div class="sim-grid">
+                    <div>
+                      <label class="field-label" for="sim-on-product">Layanan Zahir Online</label>
+                      <select id="sim-on-product" class="surface-input" style="width:100%"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="sim-on-months">Durasi Dasar (Bulan)</label>
+                      <input id="sim-on-months" type="number" min="1" max="60" value="12" class="surface-input tabular-nums" style="width:100%" />
+                    </div>
+                  </div>
+                  <div class="sim-grid" style="margin-top:10px">
+                    <div>
+                      <label class="field-label" for="sim-on-price">Harga Langganan (Rp)</label>
+                      <input id="sim-on-price" type="number" min="0" step="50000" value="2400000" class="surface-input tabular-nums" style="width:100%" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="sim-on-choice">Tambahan Masa Aktif</label>
+                      <select id="sim-on-choice" class="surface-input" style="width:100%"></select>
+                    </div>
+                  </div>
+                  <div class="sim-result-box tabular-nums" id="sim-on-result">
+                    <div>
+                      <div class="metric-mini-label">Harga Langganan</div>
+                      <div id="sim-on-res-price" class="metric-mini-val">Rp2.400.000</div>
+                    </div>
+                    <div>
+                      <div class="metric-mini-label">Tambahan</div>
+                      <div id="sim-on-res-bonus" class="metric-mini-val">Belum dipilih</div>
+                    </div>
+                    <div>
+                      <div class="metric-mini-label">Total Masa Aktif</div>
+                      <div id="sim-on-res-total" class="metric-mini-val" style="color:var(--zahir-blue)">Belum dipilih</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sim-note" class="meta-caption" style="margin-top:10px;font-weight:500">
+                  Simulasi. Keputusan penawaran oleh Zahir Surabaya.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian Buka/Tutup Aturan Lengkap, Grafik Prioritas, & Evaluasi Sensitivitas -->
+          <details class="clean-details" id="bi-sens-details">
+            <summary>Aturan Prioritas Lengkap, Sebaran Grafik, &amp; Evaluasi Sensitivitas (P1–P6)</summary>
+            <div class="details-body" style="display:flex;flex-direction:column;gap:16px">
+              <div class="grid-3-2">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Prioritas</th>
+                        <th>Kriteria &amp; Usulan Tindakan</th>
+                        <th class="text-right">Pelanggan</th>
+                        <th class="text-right">Median Pembelian</th>
+                        <th class="text-right">Median Nilai Teramati</th>
+                      </tr>
+                    </thead>
+                    <tbody id="off-tier-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+                <div>
+                  <div class="card-title" style="margin-bottom:8px">Grafik Sebaran Prioritas (n=2.747)</div>
+                  <div class="chart-box-sm">
+                    <canvas id="chart-off-tiers"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="card-title" style="margin-bottom:6px">Uji Sensitivitas Batas Prioritas (Satu-Parameter vs Gabungan)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Skenario</th>
+                        <th>Jenis</th>
+                        <th>Batas Pembelian</th>
+                        <th>Batas Hari Terakhir</th>
+                        <th>Batas Nilai Tunggal</th>
+                        <th class="text-right">P1</th>
+                        <th class="text-right">P2</th>
+                        <th class="text-right">P3</th>
+                        <th class="text-right">P4</th>
+                        <th class="text-right">P5</th>
+                        <th class="text-right">P6</th>
+                        <th class="text-right">Berpindah</th>
+                        <th>Arah Perpindahan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="off-sens-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="card-title" style="margin-bottom:6px">Dasar Penetapan Batas Prioritas (Usulan Analis)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Batas</th>
+                        <th>Prioritas</th>
+                        <th>Nilai Acuan</th>
+                        <th>Alasan Penetapan</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="off-thresh-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 6. TENTANG ANALISIS                                     -->
+      <!-- ======================================================= -->
+      <section id="view-tentang" class="view-section hidden">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Tentang Analisis</h1>
+              <p class="page-subtitle">Periode arsip, metodologi Agglomerative Ward–Euclidean (k=3), alur data, dan batasan</p>
+            </div>
+          </div>
+
+          <!-- Ringkasan Periode & Cakupan Teknis -->
+          <div class="scope-grid-3">
+            <div class="surface-card card-pad">
+              <div class="kpi-label">Periode Arsip Lengkap</div>
+              <div id="ab-period-full" class="font-semibold tabular-nums" style="font-size:15.5px;margin-top:6px">8 Des 2006 – 10 Sep 2026</div>
+              <div class="kpi-sub" style="margin-top:4px">Dalam arsip Surabaya yang dianalisis</div>
+            </div>
+            <div class="surface-card card-pad">
+              <div class="kpi-label">Tanggal Acuan Keterbaruan (R)</div>
+              <div id="ab-ref-date" class="font-semibold tabular-nums" style="font-size:15.5px;margin-top:6px">11 Sep 2026</div>
+              <div class="kpi-sub" style="margin-top:4px">Basis perhitungan hari sejak pembelian terakhir</div>
+            </div>
+            <div class="surface-card card-pad">
+              <div class="kpi-label">Peserta Model vs Kelengkapan Peran Produk</div>
+              <div id="ab-model-prod" class="font-semibold tabular-nums" style="font-size:15.5px;margin-top:6px">2.112 vs 2.112 (irisan 2.071)</div>
+              <div class="kpi-sub" style="margin-top:4px">Dua himpunan berbeda dari 2.747 pelanggan</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:4px">Evaluasi Ward–Euclidean (k=2..6)</h2>
+              <div class="card-meta" style="margin-bottom:10px">k=3 dipilih sementara dengan Silhouette dan keseimbangan anggota terbaik</div>
+              <div class="chart-box-sm">
+                <canvas id="chart-ab-eval"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:4px">Stabilitas &amp; Sensitivitas (ARI)</h2>
+              <div class="card-meta" style="margin-bottom:10px">Kecocokan pengelompokan terhadap variasi pemodelan</div>
+              <div class="chart-box-sm">
+                <canvas id="chart-ab-ari"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:12px">Alur Penyaringan Data</h2>
+              <div id="ab-funnel" class="funnel-list tabular-nums"></div>
+            </div>
+
+            <div class="surface-card card-pad">
+              <h2 class="card-title" style="margin-bottom:10px">Batasan Penting</h2>
+              <ul id="ab-limits" class="bullet-list"></ul>
+            </div>
+          </div>
+
+          <!-- Kebijakan Penawaran Cabang -->
+          <div class="surface-card">
+            <div class="card-head">
+              <h2 class="card-title">Ringkasan Prinsip Penawaran Cabang Surabaya</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Lini Produk</th>
+                    <th>Opsi Historis</th>
+                    <th>Kewenangan</th>
+                    <th>Prinsip Pengendalian</th>
+                  </tr>
+                </thead>
+                <tbody id="ab-policy-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Detail Teknis & Audit (Collapsible) -->
+          <details class="clean-details">
+            <summary>Detail Teknis: Eksperimen Linkage, Kualitas Pemetaan, &amp; Daftar Berkas Paket</summary>
+            <div class="details-body" style="display:flex;flex-direction:column;gap:18px">
+              <div>
+                <h3 class="card-title" style="margin-bottom:8px">Perbandingan Metode Linkage (k=3)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Linkage</th>
+                        <th class="text-right">Silhouette</th>
+                        <th class="text-right">DBI</th>
+                        <th class="text-right">CH</th>
+                        <th>Distribusi Anggota</th>
+                        <th>Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ab-linkage-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="card-title" style="margin-bottom:8px">Audit Kualitas Pemetaan &amp; Normalisasi OCR</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Metrik</th>
+                        <th>Tahap 06–09</th>
+                        <th>Notebook Utama (Tahap 10)</th>
+                        <th>Penjelasan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ab-mapping-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="card-title" style="margin-bottom:8px">Integritas Paket Data (SHA-256 Terverifikasi)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Berkas Paket</th>
+                        <th>Sumber</th>
+                        <th>SHA-256 (Awal)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ab-prov-tbody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER DRAWER DETAIL PELANGGAN                        -->
+  <!-- ========================================================= -->
+  <div id="drawer-backdrop" class="hidden" onclick="closeDrawer()"></div>
+  <aside id="customer-drawer" aria-label="Detail Pelanggan">
+    <div class="drawer-header">
+      <div>
+        <div id="drawer-title" class="card-title">Detail Pelanggan</div>
+        <div id="drawer-sub" class="card-meta tabular-nums">—</div>
+      </div>
+      <button type="button" class="nav-icon-btn" onclick="closeDrawer()" aria-label="Tutup detail pelanggan">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body thin-scroll"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
